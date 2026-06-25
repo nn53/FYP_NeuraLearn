@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NeuraLearn API</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #020818;
+      --surface:   #0b1629;
+      --border:    rgba(99,179,237,0.12);
+      --cyan:      #38bdf8;
+      --purple:    #a78bfa;
+      --pink:      #f472b6;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --green:     #4ade80;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    /* ── animated grid background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── glow orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 600px; height: 600px; background: var(--cyan);   top: -200px; left: -200px; }
+    .orb-2 { width: 500px; height: 500px; background: var(--purple); bottom: -150px; right: -150px; animation-delay: -6s; }
+    .orb-3 { width: 300px; height: 300px; background: var(--pink);   top: 40%; left: 55%; animation-delay: -3s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.05); }
+    }
+
+    /* ── layout ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    /* ── status pill ── */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(74,222,128,0.08);
+      border: 1px solid rgba(74,222,128,0.25);
+      border-radius: 999px;
+      padding: 0.35rem 1rem;
+      font-size: 0.72rem;
+      color: var(--green);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: fadeDown 0.6s ease both;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── hero ── */
+    .hero { text-align: center; max-width: 720px; margin-bottom: 3.5rem; }
+
+    .logo-row {
+      display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      animation: fadeDown 0.7s 0.1s ease both;
+    }
+    .logo-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 0 32px rgba(56,189,248,0.35);
+    }
+    .logo-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 1rem;
+      animation: fadeDown 0.7s 0.2s ease both;
+    }
+    h1 span {
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.7;
+      animation: fadeDown 0.7s 0.3s ease both;
+    }
+
+    /* ── version badge ── */
+    .version {
+      display: inline-block;
+      margin-top: 1.2rem;
+      font-size: 0.7rem;
+      color: var(--cyan);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.25rem 0.65rem;
+      letter-spacing: 0.06em;
+      animation: fadeDown 0.7s 0.35s ease both;
+    }
+
+    /* ── endpoints grid ── */
+    .section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      animation: fadeDown 0.7s 0.4s ease both;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+      width: 100%;
+      max-width: 880px;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      animation: fadeUp 0.6s ease both;
+    }
+    .card:hover {
+      border-color: rgba(56,189,248,0.35);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(56,189,248,0.08);
+    }
+
+    .card-icon {
+      width: 38px; height: 38px; flex-shrink: 0;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .card-body { flex: 1; min-width: 0; }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+    .card-path {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      opacity: 0.8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* card colour variants */
+    .c-cyan   { background: rgba(56,189,248,0.1);  }
+    .c-purple { background: rgba(167,139,250,0.1); }
+    .c-pink   { background: rgba(244,114,182,0.1); }
+    .c-green  { background: rgba(74,222,128,0.1);  }
+    .c-amber  { background: rgba(251,191,36,0.1);  }
+    .c-rose   { background: rgba(251,113,133,0.1); }
+    .c-sky    { background: rgba(14,165,233,0.1);  }
+    .c-violet { background: rgba(139,92,246,0.1);  }
+
+    /* stagger cards */
+    .card:nth-child(1)  { animation-delay: 0.45s; }
+    .card:nth-child(2)  { animation-delay: 0.50s; }
+    .card:nth-child(3)  { animation-delay: 0.55s; }
+    .card:nth-child(4)  { animation-delay: 0.60s; }
+    .card:nth-child(5)  { animation-delay: 0.65s; }
+    .card:nth-child(6)  { animation-delay: 0.70s; }
+    .card:nth-child(7)  { animation-delay: 0.75s; }
+    .card:nth-child(8)  { animation-delay: 0.80s; }
+    .card:nth-child(9)  { animation-delay: 0.85s; }
+    .card:nth-child(10) { animation-delay: 0.90s; }
+    .card:nth-child(11) { animation-delay: 0.95s; }
+    .card:nth-child(12) { animation-delay: 1.00s; }
+    .card:nth-child(13) { animation-delay: 1.05s; }
+    .card:nth-child(14) { animation-delay: 1.10s; }
+    .card:nth-child(15) { animation-delay: 1.15s; }
+
+    /* ── tech stack strip ── */
+    .stack-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.7s 1.2s ease both;
+    }
+    .tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ── footer ── */
+    footer {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      animation: fadeUp 0.7s 1.3s ease both;
+    }
+    footer strong { color: var(--text); }
+
+    /* ── keyframes ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="page">
+
+  <div class="status-pill">
+    <span class="dot"></span>
+    All systems operational
+  </div>
+
+  <div class="hero">
+    <div class="logo-row">
+      <div class="logo-icon">🧠</div>
+      <span class="logo-text">NeuraLearn</span>
+    </div>
+    <h1>Backend <span>REST API</span></h1>
+    <p class="subtitle">
+      AI-powered educational platform serving students, teachers &amp; admins.<br/>
+      Authenticate via JWT and explore the endpoints below.
+    </p>
+    <span class="version">v1.0 &nbsp;·&nbsp; Django REST Framework &nbsp;·&nbsp; Python</span>
+  </div>
+
+  <p class="section-label">Available Endpoints</p>
+
+  <div class="grid">
+    <a href="/api/auth/" class="card">
+      <div class="card-icon c-cyan">🔐</div>
+      <div class="card-body">
+        <div class="card-title">Authentication</div>
+        <div class="card-path">/api/auth/</div>
+      </div>
+    </a>
+    <a href="/api/students/" class="card">
+      <div class="card-icon c-green">🎓</div>
+      <div class="card-body">
+        <div class="card-title">Students</div>
+        <div class="card-path">/api/students/</div>
+      </div>
+    </a>
+    <a href="/api/admins/" class="card">
+      <div class="card-icon c-purple">🛡️</div>
+      <div class="card-body">
+        <div class="card-title">Admins</div>
+        <div class="card-path">/api/admins/</div>
+      </div>
+    </a>
+    <a href="/api/chat/" class="card">
+      <div class="card-icon c-sky">💬</div>
+      <div class="card-body">
+        <div class="card-title">Chat</div>
+        <div class="card-path">/api/chat/</div>
+      </div>
+    </a>
+    <a href="/api/materials/" class="card">
+      <div class="card-icon c-amber">📚</div>
+      <div class="card-body">
+        <div class="card-title">Materials</div>
+        <div class="card-path">/api/materials/</div>
+      </div>
+    </a>
+    <a href="/api/quiz/" class="card">
+      <div class="card-icon c-pink">📝</div>
+      <div class="card-body">
+        <div class="card-title">Quiz</div>
+        <div class="card-path">/api/quiz/</div>
+      </div>
+    </a>
+    <a href="/api/flashcards/" class="card">
+      <div class="card-icon c-violet">🃏</div>
+      <div class="card-body">
+        <div class="card-title">Flashcards</div>
+        <div class="card-path">/api/flashcards/</div>
+      </div>
+    </a>
+    <a href="/api/summaries/" class="card">
+      <div class="card-icon c-cyan">📄</div>
+      <div class="card-body">
+        <div class="card-title">Summaries</div>
+        <div class="card-path">/api/summaries/</div>
+      </div>
+    </a>
+    <a href="/api/notification/" class="card">
+      <div class="card-icon c-rose">🔔</div>
+      <div class="card-body">
+        <div class="card-title">Notifications</div>
+        <div class="card-path">/api/notification/</div>
+      </div>
+    </a>
+    <a href="/api/saved-content/" class="card">
+      <div class="card-icon c-green">🔖</div>
+      <div class="card-body">
+        <div class="card-title">Saved Content</div>
+        <div class="card-path">/api/saved-content/</div>
+      </div>
+    </a>
+    <a href="/api/analytics/" class="card">
+      <div class="card-icon c-purple">📊</div>
+      <div class="card-body">
+        <div class="card-title">Analytics</div>
+        <div class="card-path">/api/analytics/</div>
+      </div>
+    </a>
+    <a href="/api/chatbot/" class="card">
+      <div class="card-icon c-sky">🤖</div>
+      <div class="card-body">
+        <div class="card-title">AI Chatbot</div>
+        <div class="card-path">/api/chatbot/</div>
+      </div>
+    </a>
+    <a href="/api/reviews/" class="card">
+      <div class="card-icon c-amber">⭐</div>
+      <div class="card-body">
+        <div class="card-title">Reviews</div>
+        <div class="card-path">/api/reviews/</div>
+      </div>
+    </a>
+    <a href="/api/video_recommendations/" class="card">
+      <div class="card-icon c-pink">🎥</div>
+      <div class="card-body">
+        <div class="card-title">Video Recommendations</div>
+        <div class="card-path">/api/video_recommendations/</div>
+      </div>
+    </a>
+    <a href="/admin/" class="card">
+      <div class="card-icon c-rose">⚙️</div>
+      <div class="card-body">
+        <div class="card-title">Django Admin</div>
+        <div class="card-path">/admin/</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="stack-strip">
+    <span class="tag">Django 4</span>
+    <span class="tag">DRF</span>
+    <span class="tag">JWT Auth</span>
+    <span class="tag">Google Gemini</span>
+    <span class="tag">OpenAI</span>
+    <span class="tag">PostgreSQL</span>
+    <span class="tag">Render</span>
+  </div>
+
+  <footer>
+    Built for &nbsp;<strong>NeuraLearn FYP</strong>&nbsp; · Backend API only — frontend lives at the React app.
+  </footer>
+
+</div>
+</body>
+</html>

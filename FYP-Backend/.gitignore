@@ -1,0 +1,10 @@
+# Node
+/node_modules
+
+# Python virtual environment
+/.venv
+
+# Environment files
+config/.env
+.env
+
